@@ -21,6 +21,18 @@ the whole tool.
   A key is the spelling with each expression left out: `"LD A,(#)"`,
   `"BIT #,(IX#)"`, `"JNZ #"`.
 
+- **`lib-asm/ihex`**: Intel HEX, written and read. A chunk is `(ADDRESS
+  BYTE ...)`, bytes at consecutive addresses.
+
+      (import lib-asm/ihex ihex-records ihex-end ihex-read)
+      (ihex-records (list (list 0x10 1) (list 0x23 3 0x21)) 32)  ; (":0100100001EE" ":020023000321B7")
+      (ihex-end 0x100)                                           ; ":00010001FE"
+      (ihex-read ":0100100001EE\n:00000001FF\n")                 ; (((16 1)) 0)
+
+  Records are strings without line endings, for the caller to join.
+  Reading takes data, end, base (02, 04) and start (03, 05) records, and
+  names the line of a bad one.
+
 ## Tests
 
     make check

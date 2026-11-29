@@ -1,6 +1,6 @@
 ; # x-lib-asm -- assembler parts for x-lang, written in x
 ;
-; ## lib/asm/opcodes.x -- the family's instructions, one table
+; ## lib/lib-asm/opcodes.x -- the family's instructions, one table
 ;
 ; @author [Jon Ruttan](jonruttan@gmail.com)
 ; @copyright 2026 Jon Ruttan
@@ -42,7 +42,7 @@
 ; in parentheses.  Two rows may spell alike (LD HL,(nn) is 2a and ed 6b):
 ; the first in the table is the one the assembler uses.
 
-(module asm/opcodes)
+(module lib-asm/opcodes)
 (import x/type/list)
 (import x/type/str)
 (import x/type/dict)
@@ -387,4 +387,4 @@
     (let ((env (%values (rest (opcode-spelling syntax row)) values)))
       (List flat-map (fn (_ item) (%emit item env)) (opcode-bytes row)))))
 
-(provide asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)
+(provide lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)

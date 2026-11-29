@@ -14,6 +14,7 @@
 ; that is not one of the Z80's prefixes.
 (import x/type/list)
 (import x/type/dict)
+(import lib-asm/ihex ihex-records ihex-end ihex-read)
 (import lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)
 
 (def spec-asm

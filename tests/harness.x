@@ -14,7 +14,7 @@
 ; that is not one of the Z80's prefixes.
 (import x/type/list)
 (import x/type/dict)
-(import asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)
+(import lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)
 
 (def spec-asm
   (fn (_ syntax cpu key . values)

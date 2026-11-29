@@ -1,6 +1,6 @@
 ; bundle.xon -- what this bundle is.
 
-(name "asm")
+(name "lib-asm")
 
 ; A library: no entry.  It depends on nothing but the platform.
 ;

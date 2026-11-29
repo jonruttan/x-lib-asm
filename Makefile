@@ -1,4 +1,4 @@
-# Install copies this bundle to <share>/bundles/asm, where `x -l` looks: a lang is
+# Install copies this bundle to <share>/bundles/lib-asm, where `x -l` looks: a lang is
 # installed when its files are there. No registry, no database.
 
 X ?= x
@@ -7,14 +7,14 @@ X ?= x
 # what this lang requires; the installed artifact carries what it is.
 LANG_VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 SHARE := $(if $(PREFIX),$(PREFIX)/share/x,$(shell $(X) --share-dir))
-DEST  := $(SHARE)/bundles/asm
+DEST  := $(SHARE)/bundles/lib-asm
 
 # What a consumer needs to run the bundle: the declaration and lib/, which
 # holds the entry and the modules.  Not the suite, not the tooling, not CI.
 PAYLOAD := bundle.xon lib
 
 .PHONY: install
-install: ## Install into <share>/bundles/asm
+install: ## Install into <share>/bundles/lib-asm
 	@test -n "$(SHARE)" || { echo "x-lib-asm: cannot find an x tree -- set PREFIX or X" >&2; exit 1; }
 	@test -d "$(SHARE)" || { echo "x-lib-asm: no x tree at $(SHARE)" >&2; exit 1; }
 	rm -rf "$(DEST)"

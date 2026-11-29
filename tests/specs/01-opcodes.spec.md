@@ -1,14 +1,14 @@
 # The family's instructions
 @weight 1
 
-asm/opcodes: one table for the 8080, the 8085 and the Z80, read by what a
+lib-asm/opcodes: one table for the 8080, the 8085 and the Z80, read by what a
 line spells.  A key is the spelling with each expression left out.
 
 ## one row, two spellings
 
 ### LD A,n and MVI A,n are 3e n
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "LD A,#" 5) (spec-asm 'intel 'i8080 "MVI A,#" 5)))
 ```
 ---
@@ -16,7 +16,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### LD B,C and MOV B,C are 41
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "LD B,C") (spec-asm 'intel 'i8085 "MOV B,C")))
 ```
 ---
@@ -24,7 +24,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### a word goes low byte first: JP 0x1234 and JMP 0x1234
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "JP #" 0x1234) (spec-asm 'intel 'i8080 "JMP #" 0x1234)))
 ```
 ---
@@ -32,7 +32,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### Intel puts the condition in the mnemonic: JP NZ,nn is JNZ nn
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "JP NZ,#" 0x0100) (spec-asm 'intel 'i8080 "JNZ #" 0x0100)))
 ```
 ---
@@ -40,7 +40,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### Intel's JP is jump if positive, f2
 
-```asm
+```lib-asm
 (write (spec-asm 'intel 'i8080 "JP #" 0))
 ```
 ---
@@ -48,7 +48,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### a restart is an address to Zilog and a number to Intel
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "RST #" 0x38) (spec-asm 'intel 'i8080 "RST #" 7)))
 ```
 ---
@@ -56,7 +56,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### RST 5 is no restart address
 
-```asm
+```lib-asm
 (write (guard (e e) (spec-asm 'zilog 'z80 "RST #" 5)))
 ```
 ---
@@ -66,7 +66,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### HALT is 76, and LD (HL),(HL) is nothing
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "HALT") (spec-asm 'zilog 'z80 "LD (HL),(HL)")))
 ```
 ---
@@ -74,7 +74,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### RIM is the 8085's alone
 
-```asm
+```lib-asm
 (write (list (spec-asm 'intel 'i8085 "RIM") (spec-asm 'intel 'i8080 "RIM")))
 ```
 ---
@@ -82,7 +82,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### the Z80's own have no Intel spelling, and the 8080 does not have them
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "DJNZ #" -2) (spec-asm 'zilog 'i8080 "DJNZ #" -2) (spec-asm 'intel 'z80 "DJNZ #" -2)))
 ```
 ---
@@ -90,7 +90,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### the 8080 has 244 opcodes, the 8085 two more, and the Z80 fills the page but for its four prefixes
 
-```asm
+```lib-asm
 (write (list (spec-page 'i8080) (spec-page 'i8085) (spec-page 'z80)))
 ```
 ---
@@ -100,7 +100,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### BIT 7,H is cb 7c
 
-```asm
+```lib-asm
 (write (spec-asm 'zilog 'z80 "BIT #,H" 7))
 ```
 ---
@@ -108,7 +108,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### IM 2 is ed 5e
 
-```asm
+```lib-asm
 (write (spec-asm 'zilog 'z80 "IM #" 2))
 ```
 ---
@@ -116,7 +116,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### LD (IX+5),0x12 is dd 36 05 12
 
-```asm
+```lib-asm
 (write (spec-asm 'zilog 'z80 "LD (IX#),#" 5 0x12))
 ```
 ---
@@ -124,7 +124,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### a bit of an indexed byte puts the distance before the opcode: SET 0,(IY-1)
 
-```asm
+```lib-asm
 (write (spec-asm 'zilog 'z80 "SET #,(IY#)" 0 -1))
 ```
 ---
@@ -132,7 +132,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### JP (IX) is dd e9
 
-```asm
+```lib-asm
 (write (spec-asm 'zilog 'z80 "JP (IX)"))
 ```
 ---
@@ -140,7 +140,7 @@ line spells.  A key is the spelling with each expression left out.
 
 ### LD HL,(nn) is the 8080's 2a, not ed 6b; LD BC,(nn) is ed 4b
 
-```asm
+```lib-asm
 (write (list (spec-asm 'zilog 'z80 "LD HL,(#)" 0x8000) (spec-asm 'zilog 'z80 "LD BC,(#)" 0x8000)))
 ```
 ---

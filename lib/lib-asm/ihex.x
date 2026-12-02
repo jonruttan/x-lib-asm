@@ -48,16 +48,22 @@
 
 (def %base-record (fn (_ base) (%record 4 0 (list (& (>> base 8) 255) (& base 255)))))
 
+; At most K of BYTES: (TAKEN COUNT . REST), in one walk.
+(def %cut
+  (fn (self bs k taken n)
+    (if (or (= n k) (null? bs)) (pair (List reverse taken) (pair n bs))
+      (self (rest bs) k (pair (first bs) taken) (+ n 1)))))
+
 ; Records for one chunk, newest first onto ACC; answers (BASE . ACC).
+; A record ends at SIZE bytes or at the end of a 64K segment.
 (def %chunk-records
   (fn (self address bytes size base acc)
     (if (null? bytes) (pair base acc)
       (let ((up (>> address 16)) (room (- 65536 (& address 65535))))
-        (let ((n (List length bytes)))
-          (let ((k (match ((and (<= n size) (<= n room)) n) ((<= size room) size) (#t room)))
-                (acc (if (= up base) acc (pair (%base-record up) acc))))
-            (self (+ address k) (List drop k bytes) size up
-                  (pair (%record 0 (& address 65535) (List take k bytes)) acc))))))))
+        (let ((cut (%cut bytes (if (<= size room) size room) () 0))
+              (acc (if (= up base) acc (pair (%base-record up) acc))))
+          (self (+ address (first (rest cut))) (rest (rest cut)) size up
+                (pair (%record 0 (& address 65535) (first cut)) acc)))))))
 
 ; The data records of CHUNKS, at most SIZE bytes each.
 (def ihex-records

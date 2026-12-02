@@ -36,11 +36,11 @@
       (List length (seen keys)))))
 
 ; BYTES as SYNTAX spells the instruction CPU reads there: (KEY VALUES
-; LENGTH), or none.
+; LENGTH), or nil.
 (def spec-dis
   (fn (_ syntax cpu bytes)
     (let ((hit (opcode-decode syntax cpu bytes)))
-      (if (null? hit) 'none
+      (if (null? hit) ()
         (list (opcode-key (opcode-spelling syntax (first hit))) (hit 1) (hit 2))))))
 
 ; A value for each kind of expression, one of each sign where it has one.

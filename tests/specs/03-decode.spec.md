@@ -2,7 +2,7 @@
 @weight 1
 
 lib-asm/opcodes: opcode-decode, the table read by bytes.  spec-dis answers
-(KEY VALUES LENGTH) or none.  The bytes are ASMX 3.0 RC1's for the
+(KEY VALUES LENGTH), or nil.  The bytes are ASMX 3.0 RC1's for the
 instruction the key spells (`asmx -l -C Z80`, `-C 8080`, `-C 8085`).
 
 ## each row, there and back
@@ -59,7 +59,7 @@ instruction the key spells (`asmx -l -C Z80`, `-C 8080`, `-C 8085`).
 (write (list (spec-dis 'intel 'i8085 (list 0x20)) (spec-dis 'intel 'i8080 (list 0x20))))
 ```
 ---
-    (("RIM" () 1) none)
+    (("RIM" () 1) ())
 
 ## none
 
@@ -70,4 +70,4 @@ instruction the key spells (`asmx -l -C Z80`, `-C 8080`, `-C 8085`).
              (spec-dis 'zilog 'z80 (list 0xc3 0x00)) (spec-dis 'zilog 'z80 ())))
 ```
 ---
-    (none none none none)
+    (() () () ())

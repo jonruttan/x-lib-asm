@@ -21,6 +21,15 @@ the whole tool.
   A key is the spelling with each expression left out: `"LD A,(#)"`,
   `"BIT #,(IX#)"`, `"JNZ #"`.
 
+  Read the other way, by bytes:
+
+      (import lib-asm/opcodes opcode-decode)
+      (opcode-decode 'zilog 'z80 (list 0xdd 0x36 0xfe 0x05)) ; (ROW (-2 5) 4)
+
+  answers the row, its expressions' values as `opcode-encode` takes them
+  (a distance signed), and the instruction's length; nil for bytes no row
+  has.
+
 - **`lib-asm/ihex`**: Intel HEX, written and read. A chunk is `(ADDRESS
   BYTE ...)`, bytes at consecutive addresses.
 

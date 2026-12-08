@@ -387,4 +387,82 @@
     (let ((env (%values (rest (opcode-spelling syntax row)) values)))
       (List flat-map (fn (_ item) (%emit item env)) (opcode-bytes row)))))
 
-(provide lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)
+; --- Finding a row by its bytes ---
+
+; The values a row's first byte can take: one, or eight for a byte with a
+; field in it.
+(def %first-values
+  (fn (_ item)
+    (if (pair? item) (List map (fn (_ f) (| (first item) (<< f (item 2)))) (List range 0 8)) (list item))))
+
+; The rows under each first byte, in the table's order.
+(def %by-first
+  (let ((d (Dict make)))
+    (List for-each
+      (fn (_ row)
+        (List for-each (fn (_ k) (d set! k (pair row (d get-or () k)))) (%first-values (first (opcode-bytes row)))))
+      (List reverse %rows))
+    d))
+
+(def %signed (fn (_ b) (if (> b 127) (- b 256) b)))
+
+; ITEMS, a row's bytes, read from BYTES: (ENV . LENGTH), or () where they
+; differ.  ENV is ((NAME . VALUE) ...) as opcode-encode takes it, op for a
+; field; d and e are signed.
+(def %match
+  (fn (self items bs env n)
+    (let ((it (if (null? items) () (first items))))
+      (match ((null? items) (pair env n))
+             ((null? bs) ())
+             ((number? it) (if (= it (first bs)) (self (rest items) (rest bs) env (+ n 1)) ()))
+             ((eq? it 'nn)
+              (if (null? (rest bs)) ()
+                (self (rest items) (rest (rest bs)) (pair (pair 'nn (+ (first bs) (* 256 (first (rest bs))))) env) (+ n 2))))
+             ((symbol? it)
+              (self (rest items) (rest bs) (pair (pair it (if (eq? it 'n) (first bs) (%signed (first bs)))) env) (+ n 1)))
+             ((= (& (first bs) (~ (<< 7 (it 2)))) (first it))
+              (self (rest items) (rest bs) (pair (pair 'op (& (>> (first bs) (it 2)) 7)) env) (+ n 1)))
+             (#t ())))))
+
+; What a field's three bits stand for: %field undone, nil for bits no
+; operand gives.
+(def %unfield
+  (fn (_ kind f)
+    (match ((eq? kind 't) (* f 8))
+           ((eq? kind 'im) (match ((= f 0) 0) ((= f 2) 1) ((= f 3) 2) (#t ())))
+           (#t f))))
+
+; The values of a spelling's expressions, in the order written.
+(def %decoded
+  (fn (self operands env)
+    (if (null? operands) ()
+      (let ((name (%slot (first operands))))
+        (match ((null? name) (self (rest operands) env))
+               ((%in-opcode? name) (pair (%unfield name (%value 'op env)) (self (rest operands) env)))
+               (#t (pair (%value name env) (self (rest operands) env))))))))
+
+(def %decode-row
+  (fn (_ syntax cpu row bytes)
+    (let ((s (opcode-spelling syntax row)))
+      (if (or (null? s) (not (List includes? cpu (opcode-cpus row)))) ()
+        (let ((m (%match (opcode-bytes row) bytes () 0)))
+          (if (null? m) ()
+            (let ((vals (%decoded (rest s) (first m))))
+              (if (List any? (fn (_ v) (null? v)) vals) () (list row vals (rest m))))))))))
+
+; The instruction BYTES begin with, as CPU has it and SYNTAX spells it:
+; (ROW VALUES LENGTH), VALUES its expressions' values in the order SYNTAX
+; writes them, as opcode-encode takes them; e is the distance itself.  Nil
+; for bytes no row has.  Where two rows have the same bytes the first in
+; the table is answered.
+(def opcode-decode
+  (fn (_ syntax cpu bytes)
+    (if (null? bytes) ()
+      ((fn (self rows)
+         (if (null? rows) ()
+           (let ((hit (%decode-row syntax cpu (first rows) bytes)))
+             (if (null? hit) (self (rest rows)) hit))))
+       (%by-first get-or () (first bytes))))))
+
+(provide lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode
+         opcode-decode)

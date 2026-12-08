@@ -15,7 +15,7 @@
 (import x/type/list)
 (import x/type/dict)
 (import lib-asm/ihex ihex-records ihex-end ihex-read)
-(import lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode)
+(import lib-asm/opcodes opcode-rows opcode-cpus opcode-spelling opcode-bytes opcode-key opcode-find opcode-encode opcode-decode)
 
 (def spec-asm
   (fn (_ syntax cpu key . values)
@@ -34,3 +34,37 @@
                    (#t (seen set! b #t)))))
         (opcode-rows))
       (List length (seen keys)))))
+
+; BYTES as SYNTAX spells the instruction CPU reads there: (KEY VALUES
+; LENGTH), or nil.
+(def spec-dis
+  (fn (_ syntax cpu bytes)
+    (let ((hit (opcode-decode syntax cpu bytes)))
+      (if (null? hit) ()
+        (list (opcode-key (opcode-spelling syntax (first hit))) (hit 1) (hit 2))))))
+
+; A value for each kind of expression, one of each sign where it has one.
+(def %spec-sample
+  (fn (_ name)
+    (match ((eq? name 'n) 0x12) ((eq? name 'nn) 0x3456) ((eq? name 'e) -2) ((eq? name 'd) -3)
+           ((eq? name 't) 0x28) ((eq? name 'im) 2) (#t 5))))
+
+(def %spec-slot
+  (fn (_ o)
+    (match ((str? o) ())
+           ((symbol? o) o)
+           ((str? (first o)) (first (rest o)))
+           (#t (first o)))))
+
+; Each row CPU has, encoded with sample values and decoded again: the
+; keys of those that do not come back as the same row and values.
+(def spec-round-trip
+  (fn (_ syntax cpu)
+    (List map (fn (_ row) (opcode-key (opcode-spelling syntax row)))
+      (List filter
+        (fn (_ row)
+          (if (or (null? (opcode-spelling syntax row)) (not (List includes? cpu (opcode-cpus row)))) #f
+            (let ((vals (List map %spec-sample (List reject (fn (_ s) (null? s)) (List map %spec-slot (rest (opcode-spelling syntax row)))))))
+              (let ((hit (opcode-decode syntax cpu (opcode-encode syntax row vals))))
+                (not (and (pair? hit) (eq? (first hit) row) (equal? (hit 1) vals)))))))
+        (opcode-rows)))))

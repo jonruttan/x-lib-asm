@@ -46,6 +46,16 @@ ZMCV15.HEX writes these 42 bytes from 00CB as two records.
 ---
     (":02FFFE000102FE" ":020000040001F9" ":020000000304F7")
 
+### a whole 64K chunk: 2048 records, each cut in one walk
+
+```lib-asm
+(def sp-zeros ((fn (self n acc) (if (= n 0) acc (self (- n 1) (pair 0 acc)))) 65536 ()))
+(def sp-big (ihex-records (list (pair 0 sp-zeros)) 32))
+(write (list (List length sp-big) (first sp-big) (List reduce (fn (_ a b) b) sp-big)))
+```
+---
+    (2048 ":200000000000000000000000000000000000000000000000000000000000000000000000E0" ":20FFE000000000000000000000000000000000000000000000000000000000000000000001")
+
 ## reading
 
 ### records, CR LF, the end record

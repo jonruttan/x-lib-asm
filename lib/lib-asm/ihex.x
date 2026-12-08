@@ -32,6 +32,7 @@
 (module lib-asm/ihex)
 (import x/type/list)
 (import x/type/str)
+(import x/sys/gc)
 (import x/core/doors char->int str-byte-ref)
 
 ; --- writing ---
@@ -48,25 +49,36 @@
 
 (def %base-record (fn (_ base) (%record 4 0 (list (& (>> base 8) 255) (& base 255)))))
 
-; Records for one chunk, newest first onto ACC; answers (BASE . ACC).
+; At most K of BYTES: (TAKEN COUNT . REST), in one walk.
+(def %cut
+  (fn (self bs k taken n)
+    (if (or (= n k) (null? bs)) (pair (List reverse taken) (pair n bs))
+      (self (rest bs) k (pair (first bs) taken) (+ n 1)))))
+
+; Records written between collections: x collects only where asked.
+(def %collect-every 256)
+
+; Records for one chunk, newest first onto ACC, N written so far; answers
+; (BASE ACC N).  A record ends at SIZE bytes or at the end of a 64K
+; segment.
 (def %chunk-records
-  (fn (self address bytes size base acc)
-    (if (null? bytes) (pair base acc)
+  (fn (self address bytes size base acc n)
+    (if (null? bytes) (list base acc n)
       (let ((up (>> address 16)) (room (- 65536 (& address 65535))))
-        (let ((n (List length bytes)))
-          (let ((k (match ((and (<= n size) (<= n room)) n) ((<= size room) size) (#t room)))
-                (acc (if (= up base) acc (pair (%base-record up) acc))))
-            (self (+ address k) (List drop k bytes) size up
-                  (pair (%record 0 (& address 65535) (List take k bytes)) acc))))))))
+        (let ((cut (%cut bytes (if (<= size room) size room) () 0))
+              (acc (if (= up base) acc (pair (%base-record up) acc))))
+          (when (= (% n %collect-every) (- %collect-every 1)) (Heap collect))
+          (self (+ address (first (rest cut))) (rest (rest cut)) size up
+                (pair (%record 0 (& address 65535) (first cut)) acc) (+ n 1)))))))
 
 ; The data records of CHUNKS, at most SIZE bytes each.
 (def ihex-records
   (fn (_ chunks size)
-    ((fn (self cs base acc)
+    ((fn (self cs base acc n)
        (if (null? cs) (List reverse acc)
-         (let ((r (%chunk-records (first (first cs)) (rest (first cs)) size base acc)))
-           (self (rest cs) (first r) (rest r)))))
-     chunks 0 ())))
+         (let ((r (%chunk-records (first (first cs)) (rest (first cs)) size base acc n)))
+           (self (rest cs) (first r) (r 1) (r 2)))))
+     chunks 0 () 0)))
 
 ; The end record, START (nil for none) in its address field.
 (def ihex-end (fn (_ start) (%record 1 (if (null? start) 0 (& start 65535)) ())))
